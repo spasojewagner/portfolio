@@ -172,13 +172,13 @@ if (still) { // no flight and no pinning: the backdrop changes while it is out o
 
   // through the stem of the K into daylight; the word is 1257 of the drawing's 1600 units wide, so upright screens start smaller
   const word = $<SVGPathElement>('.gate path'), ax = 1209.3, ay = 451.9
-  let start = 1
+  let base = 1
   const zoom = (p: number) => {
-    const z = ramp(.3, .8, p), s = start * Math.exp(z * (4.5 - Math.log(start))), rest = start * (1 - smooth(ramp(0, .5, z)))
+    const z = ramp(.3, .8, p), s = base * Math.exp(z * (4.5 - Math.log(base))), rest = base * (1 - smooth(ramp(0, .5, z)))
     word.setAttribute('transform', `translate(${800 + (ax - 800) * rest} ${450 + (ay - 450) * rest}) rotate(${-9 * Math.sin(z * Math.PI)}) scale(${s}) translate(${-ax} ${-ay})`)
     word.style.opacity = String(1 - ramp(.68, .92, p))
   }
-  ScrollTrigger.create({ trigger: '.gate', start: 'top 60%', end: 'bottom bottom', onUpdate: s => zoom(s.progress), onRefresh: s => { const { clientWidth, clientHeight } = $('.gate .stage'); start = Math.min(1, clientWidth / clientHeight * 900 / 1340); zoom(s.progress) } })
+  ScrollTrigger.create({ trigger: '.gate', start: 'top 60%', end: 'bottom bottom', onUpdate: s => zoom(s.progress), onRefresh: s => { const { clientWidth, clientHeight } = $('.gate .stage'); base = Math.min(1, clientWidth / clientHeight * 900 / 1340); zoom(s.progress) } })
 
   each('.shots img', img => gsap.from(img, { rotationX: 24, scale: .88, y: 70, ease: 'none', scrollTrigger: { trigger: img, start: 'top bottom', end: 'top 38%', scrub: true } }))
 
