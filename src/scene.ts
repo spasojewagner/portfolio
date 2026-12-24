@@ -1,6 +1,6 @@
 import {
   BufferAttribute, BufferGeometry, CanvasTexture, CatmullRomCurve3, DataTexture, DataUtils, HalfFloatType, InstancedBufferAttribute, InstancedBufferGeometry, LinearFilter,
-  LinearMipmapLinearFilter, Matrix4, Mesh, PerspectiveCamera, PlaneGeometry, RedFormat, Scene, ShaderMaterial, TextureLoader, Vector3, WebGLRenderer,
+  LinearMipmapLinearFilter, Matrix4, Mesh, PerspectiveCamera, PlaneGeometry, RedFormat, RepeatWrapping, Scene, ShaderMaterial, TextureLoader, Vector3, WebGLRenderer,
 } from 'three'
 import { view } from './view'
 import { landFrag, landVert, nameFrag, nameVert, skyFrag, skyVert, treeFrag, treeVert } from './shaders'
@@ -37,12 +37,15 @@ export async function createScene(canvas: HTMLCanvasElement) {
   const heightMap = new DataTexture(Uint16Array.from(h, v => DataUtils.toHalfFloat(v / 1000)), N, N, RedFormat, HalfFloatType)
   heightMap.minFilter = heightMap.magFilter = LinearFilter; heightMap.needsUpdate = true
 
-  const air = { uSunDir: { value: new Vector3() }, uSun: { value: 0 }, uMap: { value: 0 }, uPaper: { value: 0 }, uTime: { value: 0 } }
+  const noise = new DataTexture(Uint8Array.from({ length: 65536 }, () => Math.random() * 256), 256, 256, RedFormat)
+  noise.wrapS = noise.wrapT = RepeatWrapping; noise.minFilter = noise.magFilter = LinearFilter; noise.needsUpdate = true
+
+  const air = { uNoise: { value: noise }, uSunDir: { value: new Vector3() }, uSun: { value: 0 }, uMap: { value: 0 }, uPaper: { value: 0 }, uTime: { value: 0 } }
   const land = { ...air, uLight: { value: light }, uHeight: { value: heightMap } }
   const heaven = { ...air, uUnproject: { value: new Matrix4() }, uCam: { value: camera.position } }
-  const skyMesh = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({ uniforms: heaven, vertexShader: skyVert, fragmentShader: skyFrag, depthTest: false, depthWrite: false }))
-  skyMesh.frustumCulled = false; skyMesh.renderOrder = -1
-  scene.add(skyMesh, new Mesh(terrain(h, small ? 2 : 1), new ShaderMaterial({ uniforms: land, vertexShader: landVert, fragmentShader: landFrag })))
+  const skyMesh = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({ uniforms: heaven, vertexShader: skyVert, fragmentShader: skyFrag, depthWrite: false }))
+  skyMesh.frustumCulled = false; skyMesh.renderOrder = 1 // last, so it is only painted where no mountain stands
+  scene.add(skyMesh, new Mesh(terrain(h, small), new ShaderMaterial({ uniforms: land, vertexShader: landVert, fragmentShader: landFrag })))
 
   const trees = new Mesh(forest(small ? 24 : 13), new ShaderMaterial({ uniforms: { ...land, uTree: { value: tree } }, vertexShader: treeVert, fragmentShader: treeFrag, alphaToCoverage: true }))
   trees.frustumCulled = false; scene.add(trees)
@@ -76,13 +79,14 @@ export async function createScene(canvas: HTMLCanvasElement) {
   const place = () => { camera.up.set(0, 1, 0); camera.lookAt(look); camera.rotateZ(view.turn * view.map); camera.updateMatrixWorld() }
   function rest() { eye.getPoint(0, camera.position); aim.getPoint(0, look); camera.up.set(0, 1, 0); camera.lookAt(look); camera.updateMatrixWorld() }
 
-  let dirty = true, on = true, ratio = Math.min(devicePixelRatio, small ? 1.5 : 1.75), slow = 0, last = 0
+  const SOFT = .8, sharp = () => Math.min(devicePixelRatio, small ? 1.5 : 1.75, Math.sqrt(4.2e6 / (innerWidth * innerHeight))) // never more than about 1440p
+  let dirty = true, on = true, ratio = sharp(), last = 0, drawn = 0
   const invalidate = () => { dirty = true }
   let size = ''
   function resize() {
     const w = innerWidth, h_ = canvas.clientHeight || innerHeight, tall = matchMedia('(max-aspect-ratio: 9/10)').matches
     if (size === (size = `${w} ${h_}`)) return // phones fire this whenever the address bar moves
-    renderer.setPixelRatio(ratio); renderer.setSize(w, h_, false)
+    ratio = Math.min(ratio, sharp()); renderer.setPixelRatio(ratio); renderer.setSize(w, h_, false)
     camera.aspect = w / h_; camera.fov = tall ? 50 : 38; camera.updateProjectionMatrix()
     signs.forEach(s => s.draw(tall)); invalidate()
   }
@@ -105,26 +109,41 @@ export async function createScene(canvas: HTMLCanvasElement) {
     renderer.render(scene, camera)
   }
 
+  // A smaller picture helps a slow GPU. When frames are late for another reason (battery saver, a throttled tab) it does not,
+  // so it is tried, timed against the sharp one, and dropped again if it made no difference.
+  let trial = 0, frames = 0, sum = 0, first = 0, best = 0
+  function pace(gap: number) {
+    if (trial > 2 || gap > 200 || view.rise < 1) return
+    sum += gap; if (++frames < 45) return
+    const mean = sum / frames; frames = sum = 0
+    if (!trial) { if (mean < 21 || ratio <= SOFT) return; first = mean; ratio = SOFT; trial = 1 }
+    else if (trial === 1) { const helped = mean < first * .85; best = mean; ratio = helped ? (sharp() + SOFT) / 2 : sharp(); trial = helped ? 2 : 3 }
+    else { if (mean > best * 1.15) ratio = SOFT; trial = 3 }
+    renderer.setPixelRatio(ratio); dirty = true
+  }
+
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches // then the mist and the stars hold still too
-  const live = () => !calm && (view.map < 1 || Math.abs(view.mx - ease.mx) + Math.abs(view.my - ease.my) > .002)
+  const swaying = () => !calm && Math.abs(view.mx - ease.mx) + Math.abs(view.my - ease.my) > .002
   addEventListener('resize', resize); resize()
   await renderer.compileAsync(scene, camera); render(0) // shaders and textures reach the GPU while the signature is still being drawn
   renderer.setAnimationLoop(ms => {
     const gap = ms - last; last = ms
-    if (!on || !(dirty || live())) return
-    // drop resolution on machines that cannot keep up
-    if (gap < 200 && ratio > .8) { slow += gap > 24 ? 1 : -.5; slow = Math.max(0, slow); if (slow > 40) { slow = 0; ratio = Math.max(.8, ratio - .25); renderer.setPixelRatio(ratio) } }
-    dirty = false; render(ms / 1000)
+    // the mist drifts so slowly that 30 frames a second are enough while nobody scrolls
+    if (!on || !(dirty || swaying() || !calm && view.map < 1 && ms - drawn > 30)) return
+    pace(gap); dirty = false; drawn = ms; render(ms / 1000)
   })
   document.addEventListener('visibilitychange', () => { on = !document.hidden; invalidate() })
   return { invalidate, render, renderer }
 }
 
-function terrain(h: Float32Array, step: number) {
-  const n = Math.floor((N - 1) / step) + 1, pos = new Float32Array(n * n * 3), uv = new Float32Array(n * n * 2), index = new Uint32Array((n - 1) ** 2 * 6)
+/** A grid that is fine over the gorge and three times coarser towards the edges, where nothing comes close to the camera. */
+function terrain(h: Float32Array, small: boolean) {
+  const step = small ? 2 : 1, line = [0]
+  while (line.at(-1)! < N - 1) { const i = line.at(-1)!; line.push(Math.min(N - 1, i + (i > N * .27 && i < N * .76 ? step : step * 3))) }
+  const n = line.length, pos = new Float32Array(n * n * 3), uv = new Float32Array(n * n * 2), index = new Uint32Array((n - 1) ** 2 * 6)
   for (let j = 0, i = 0, q = 0; j < n; j++) for (let k = 0; k < n; k++, i++) {
-    const u = k * step / (N - 1), v = j * step / (N - 1)
-    pos.set([(u - .5) * SIZE, h[j * step * N + k * step], (v - .5) * SIZE], i * 3); uv.set([u, v], i * 2)
+    const u = line[k] / (N - 1), v = line[j] / (N - 1)
+    pos.set([(u - .5) * SIZE, h[line[j] * N + line[k]], (v - .5) * SIZE], i * 3); uv.set([u, v], i * 2)
     if (j < n - 1 && k < n - 1) { index.set([i, i + n, i + 1, i + 1, i + n, i + n + 1], q); q += 6 }
   }
   const g = new BufferGeometry()

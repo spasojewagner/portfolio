@@ -1,11 +1,8 @@
 // Shared by the sky, the terrain and the name standing in the gorge.
 const air = /* glsl */ `
-uniform vec3 uSunDir; uniform float uSun, uMap, uPaper, uTime;
+uniform vec3 uSunDir; uniform float uSun, uMap, uPaper, uTime; uniform sampler2D uNoise;
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-float vnoise(vec2 p) {
-  vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
-  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y);
-}
+float vnoise(vec2 p) { vec2 f = fract(p); return texture2D(uNoise, (floor(p) + f * f * (3. - 2. * f) + .5) / 256.).r; } // one filtered read of random dots
 vec3 sky(vec3 d) {
   float up = max(d.y, 0.), toward = max(dot(normalize(d.xz), normalize(uSunDir.xz)), 0.), mu = max(dot(d, uSunDir), 0.);
   vec3 zenith = mix(vec3(.004, .017, .027), vec3(.036, .135, .225), uSun);
@@ -48,10 +45,11 @@ void main() {
   gl_FragColor = vec4(mix(film(c), ground(), smoothstep(.25, .8, uMap)), 1.);
 }`
 
-export const landVert = /* glsl */ `varying vec3 vP; varying vec2 vUv;
-void main() { vP = position; vUv = uv; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }`
+// The mist changes slowly over the ground, so it is worked out per vertex. On a laptop GPU that halves the cost of a frame.
+export const landVert = /* glsl */ `varying vec3 vP; varying vec2 vUv; varying vec4 vMist; ${air}
+void main() { vP = position; vUv = uv; vMist = uMap < 1. ? mist(cameraPosition, vP) : vec4(0.); gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }`
 
-export const landFrag = /* glsl */ `varying vec3 vP; varying vec2 vUv; uniform sampler2D uLight, uHeight; ${air}
+export const landFrag = /* glsl */ `varying vec3 vP; varying vec2 vUv; varying vec4 vMist; uniform sampler2D uLight, uHeight; ${air}
 float height(vec2 uv) { // bicubic, so contours stay smooth between samples
   vec2 s = vec2(textureSize(uHeight, 0)), p = uv * s - .5, f = fract(p); p -= f;
   vec2 f2 = f * f, f3 = f2 * f, w0 = (1. - 3. * f + 3. * f2 - f3) / 6., w1 = (4. - 6. * f2 + 3. * f3) / 6., w2 = (1. + 3. * f + 3. * f2 - 3. * f3) / 6., w3 = f3 / 6.;
@@ -63,17 +61,19 @@ float contour(float h, float step_, float px) {
   return (1. - smoothstep(px - .5, px + .7, abs(fract(f - .5) - .5) / w)) * (1. - smoothstep(.3, .7, w));
 }
 void main() {
-  vec3 l = texture2D(uLight, vUv).rgb, view = vP - cameraPosition; float dist = length(view), h = uMap > 0. ? height(vUv) : vP.y;
+  vec3 l = texture2D(uLight, vUv).rgb, view = vP - cameraPosition, c = vec3(0.); float dist = length(view), h = uMap > 0. ? height(vUv) : vP.y;
   float sun = l.r * l.r, open = l.g, al = l.b, water = 1. - smoothstep(280., 281.5, h);
-  float rock = smoothstep(.44, .66, al);
-  vec3 tint = mix(mix(vec3(.125, .150, .080), vec3(.040, .062, .050) * (al * 3.6), smoothstep(.11, .20, al)), vec3(.40, .385, .36), rock);
-  float grain = vnoise(vP.xz / 9. + vP.y / 13.) * .6 + vnoise(vP.zx / 3.7 - vP.y / 4.1) * .4;
-  tint *= mix(.62 + .76 * grain, .55 + .55 * grain + .35 * vnoise(vec2(h / 5.5 + 2. * vnoise(vP.xz / 60.), vP.x / 70.)), rock);
-  vec3 c = tint * (sun * vec3(6.0, 3.5, 1.7) * uSun + open * open * mix(vec3(.075, .165, .215), vec3(.55, .72, .84), uSun));
-  vec3 r = reflect(view / dist, normalize(vec3(vnoise(vP.xz / 7. + uTime * .3) - .5, 26., vnoise(vP.zx / 6. - uTime * .25) - .5)));
-  c = mix(c, sky(vec3(r.x, abs(r.y) + .02, r.z)) * mix(.45, .95, open * open), water);
-  vec4 m = mist(cameraPosition, vP);
-  c = film(mix(c, m.rgb, m.a));
+  if (uMap < 1.) {
+    float rock = smoothstep(.44, .66, al), grain = vnoise(vP.xz / 9. + vP.y / 13.) * .6 + vnoise(vP.zx / 3.7 - vP.y / 4.1) * .4, layers = rock > 0. ? vnoise(vec2(h / 5.5 + 2. * vnoise(vP.xz / 60.), vP.x / 70.)) : 0.;
+    vec3 tint = mix(mix(vec3(.125, .150, .080), vec3(.040, .062, .050) * (al * 3.6), smoothstep(.11, .20, al)), vec3(.40, .385, .36), rock);
+    tint *= mix(.62 + .76 * grain, .55 + .55 * grain + .35 * layers, rock);
+    c = tint * (sun * vec3(6.0, 3.5, 1.7) * uSun + open * open * mix(vec3(.075, .165, .215), vec3(.55, .72, .84), uSun));
+    if (water > 0.) {
+      vec3 r = reflect(view / dist, normalize(vec3(vnoise(vP.xz / 7. + uTime * .3) - .5, 26., vnoise(vP.zx / 6. - uTime * .25) - .5)));
+      c = mix(c, sky(vec3(r.x, abs(r.y) + .02, r.z)) * mix(.45, .95, open * open), water);
+    }
+    c = film(mix(c, vMist.rgb, vMist.a));
+  }
   if (uMap > 0.) {
     vec3 bg = ground(), ink = mix(vec3(.56, .75, .79), vec3(.07, .24, .28), uPaper);
     float line = max(contour(h, 20., .35) * .34, contour(h, 100., .75) * .75) * (1. - water), relief = (sun - .22) * .10 + (open - .8) * .10;
@@ -100,21 +100,20 @@ void main() {
 }`
 
 // Trees read their height, light and whether they may stand at all from the same maps as the ground.
-export const treeVert = /* glsl */ `attribute vec4 aTree; varying vec3 vP, vTint, vBack; varying vec2 vUv; uniform sampler2D uLight, uHeight; ${air}
+export const treeVert = /* glsl */ `attribute vec4 aTree; varying vec3 vTint, vBack; varying vec4 vMist; varying vec2 vUv; uniform sampler2D uLight, uHeight; ${air}
 void main() {
   vec2 at = aTree.xy / 9000. + .5; vec3 l = texture2D(uLight, at).rgb; float h = texture2D(uHeight, at).r * 1000.;
   float size = aTree.z * step(.15, l.b) * step(l.b, .46) * step(285., h) * (uMap > 0. ? smoothstep(0., 40., h - mix(230., 1240., uMap)) : 1.);
   vec3 base = vec3(aTree.x, h - size * .05, aTree.y), side = normalize(vec3(cameraPosition.z - base.z, 0., base.x - cameraPosition.x));
-  vP = base + (side * position.x * .5 + vec3(0., position.y, 0.)) * size;
+  vec3 p = base + (side * position.x * .5 + vec3(0., position.y, 0.)) * size;
   vUv = vec2((position.x + .5 + floor(aTree.w * 4.)) / 4., position.y);
   float light = l.r * l.r * uSun; vec3 sky_ = l.g * l.g * mix(vec3(.075, .165, .215), vec3(.42, .56, .64), uSun), warm = vec3(6.0, 3.5, 1.7);
   vec3 leaf = mix(vec3(.040, .070, .062), vec3(.095, .092, .042), fract(aTree.w * 37.)) * step(.5, aTree.w) + vec3(.026, .052, .050) * step(aTree.w, .5);
-  vTint = leaf * (light * warm + sky_ * 1.5); vBack = leaf * warm * light * pow(max(dot(normalize(vP - cameraPosition), uSunDir), 0.), 3.);
-  gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.);
+  vTint = leaf * (light * warm + sky_ * 1.5); vBack = leaf * warm * light * pow(max(dot(normalize(p - cameraPosition), uSunDir), 0.), 3.);
+  vMist = mist(cameraPosition, p); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.);
 }`
-export const treeFrag = /* glsl */ `varying vec3 vP, vTint, vBack; varying vec2 vUv; uniform sampler2D uTree; ${air}
+export const treeFrag = /* glsl */ `varying vec3 vTint, vBack; varying vec4 vMist; varying vec2 vUv; uniform sampler2D uTree; ${air}
 void main() {
   vec4 t = texture2D(uTree, vUv); float a = (t.a - .45) / max(fwidth(t.a), 1e-3) + .5; if (a < .02) discard;
-  vec4 m = mist(cameraPosition, vP);
-  gl_FragColor = vec4(film(mix(vTint * (.25 + 1.6 * t.r) + vBack * t.r * t.r * 1.6, m.rgb, m.a)), min(a, 1.));
+  gl_FragColor = vec4(film(mix(vTint * (.25 + 1.6 * t.r) + vBack * t.r * t.r * 1.6, vMist.rgb, vMist.a)), min(a, 1.));
 }`
