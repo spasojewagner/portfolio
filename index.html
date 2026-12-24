@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Marko Spasojević, full-stack and AI engineer</title>
+  <meta name="description" content="Full-stack engineer from Čačak, Serbia. I build AI products end to end: the agents, the MCP servers and the full-stack apps around them.">
+  <meta name="theme-color" content="#08171c">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="canonical" href="%SITE%/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="%SITE%/">
+  <meta property="og:title" content="Marko Spasojević, full-stack and AI engineer">
+  <meta property="og:description" content="I build AI products end to end: the agents, the MCP servers and the full-stack apps around them.">
+  <meta property="og:image" content="%SITE%/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" as="image" href="/scene/hiker.avif" type="image/avif" fetchpriority="high">
+  <link rel="preload" as="fetch" href="/scene/terrain.bin" crossorigin>
+  <link rel="preload" as="image" href="/scene/light.avif" type="image/avif" media="(min-width: 801px)" crossorigin>
+  <link rel="preload" as="image" href="/scene/light-1k.avif" type="image/avif" media="(max-width: 800px)" crossorigin>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Marko Spasojević","alternateName":"Marko Spasojevic","jobTitle":"Full-stack and AI engineer","url":"%SITE%/","image":"%SITE%/og.jpg","email":"mailto:markospasojevic758@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Čačak","addressCountry":"RS"},"alumniOf":"Faculty of Technical Sciences, Čačak","sameAs":["https://github.com/spasojewagner","https://www.linkedin.com/in/marko-spasojevic-metoda"]}</script>
+  <script type="module" src="/src/main.ts"></script>
+</head>
+<body>
+  <a class="skip" href="#about">Skip to content</a>
+  <div class="intro" aria-hidden="true"><svg viewBox="-6 -6 279 76"><path pathLength="1" d="M9 21Q3 18 2 15Q0 12 0 11Q0 9 2 6Q3 3 6 2Q9 0 11 0Q12 0 15 2Q18 3 20 6Q21 9 21 12Q21 15 20 23Q18 30 17 36Q15 42 12 53L9 64M15 42Q24 18 27 12Q30 6 32 5Q33 3 36 2Q39 0 41 0Q42 0 45 2Q48 3 50 6Q52 9 52 12Q52 15 50 23Q48 30 47 36Q45 42 42 53L39 64M45 42Q55 18 58 12Q61 6 62 5Q64 3 67 2Q70 0 71 0Q73 0 76 2Q79 3 80 6Q82 9 82 12Q82 15 80 23Q79 30 76 41Q73 52 73 56Q73 61 74 62Q76 64 77 64Q79 64 82 62Q85 61 86 59Q88 58 91 53L94 48M121 45Q118 39 115 38Q112 36 109 36Q106 36 103 38Q100 39 98 41Q97 42 95 45Q94 48 94 52Q94 55 95 58Q97 61 100 62Q103 64 106 64Q109 64 112 62Q115 61 117 58Q118 55 121 45Q124 36 123 44Q121 52 121 56Q121 61 123 62Q124 64 126 64Q127 64 130 62Q133 61 135 59Q136 58 139 53L142 48M142 48Q148 39 150 36Q152 33 152 36Q152 39 156 39Q161 39 162 41Q164 42 164 45Q164 48 162 53Q161 58 161 59Q161 61 162 62Q164 64 165 64Q167 64 170 62Q173 61 174 59Q176 58 179 53L182 48M182 48Q188 39 192 32Q197 24 198 21Q200 18 202 14Q203 9 203 6Q203 3 202 2Q200 0 197 2Q194 3 192 6Q191 9 189 15Q188 21 186 30Q185 39 183 52L182 64M182 64Q185 55 186 52Q188 48 191 44Q194 39 197 38Q200 36 203 36Q206 36 208 38Q209 39 209 42Q209 45 206 47Q203 48 198 48L194 48M194 48Q200 52 202 56Q203 61 205 62Q206 64 208 64Q209 64 212 62Q215 61 217 59Q218 58 221 53L224 48M242 36Q236 36 233 38Q230 39 229 41Q227 42 226 45Q224 48 224 52Q224 55 226 58Q227 61 230 62Q233 64 236 64Q239 64 242 62Q245 61 247 59Q248 58 250 55Q252 52 252 48Q252 45 250 42Q248 39 245 38Q242 36 241 38Q239 39 239 42Q239 45 241 48Q242 52 245 53Q248 55 253 55Q258 55 261 53Q264 52 265 50L267 48"/></svg></div>
+  <canvas id="land" aria-hidden="true"></canvas>
+
+  <nav class="nav" aria-label="Main">
+    <span class="mark" aria-hidden="true"></span>
+    <svg class="sheep" viewBox="0 0 52 44" aria-hidden="true"><g class="legs"><rect x="18" y="31" width="4" height="10" rx="2"/><rect x="30" y="31" width="4" height="10" rx="2"/></g><g class="wool"><circle cx="26" cy="21" r="12"/><circle cx="15" cy="20" r="8"/><circle cx="37" cy="20" r="8"/><circle cx="20" cy="12" r="8"/><circle cx="32" cy="12" r="8"/><circle cx="16" cy="28" r="6.5"/><circle cx="36" cy="28" r="6.5"/><circle cx="26" cy="30" r="7"/></g><g class="face"><ellipse cx="15.5" cy="19" rx="5" ry="2.6" transform="rotate(-18 15.5 19)"/><ellipse cx="36.5" cy="19" rx="5" ry="2.6" transform="rotate(18 36.5 19)"/><ellipse cx="26" cy="22" rx="8.2" ry="9"/></g><g class="wool"><circle cx="21.5" cy="13.5" r="4"/><circle cx="26" cy="12" r="4.6"/><circle cx="30.5" cy="13.5" r="4"/></g><g class="eyes"><circle cx="22.6" cy="21" r="2.5"/><circle cx="29.4" cy="21" r="2.5"/><g class="pupils"><circle cx="22.8" cy="21.2" r="1.3"/><circle cx="29.2" cy="21.2" r="1.3"/></g></g></svg>
+    <a href="#home" aria-current="true">Home</a>
+    <a href="#about">About</a>
+    <a href="#work">Work</a>
+    <a href="#contact">Contact</a>
+  </nav>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="stage">
+        <img class="bough left" src="/scene/pine-l.avif" alt="" width="1100" height="900">
+        <img class="bough right" src="/scene/pine-r.avif" alt="" width="1100" height="900">
+        <img class="hiker" src="/scene/hiker.avif" alt="" width="2160" height="1050" fetchpriority="high">
+        <div class="lede">
+          <h1 translate="no">Marko Spasojević</h1>
+          <p>I build AI products end to end: the agents, the MCP servers and the full-stack apps around them.</p>
+          <p class="actions"><a class="btn" href="#work">See my work</a><a class="btn ghost" href="/Marko-Spasojevic-CV.pdf">Download CV</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="about" id="about">
+      <h2>Hi, I’m Marko.</h2>
+      <div class="portrait">
+        <img src="/marko.avif" alt="Marko Spasojević, in a white shirt and a dark vest" width="820" height="746" loading="lazy" decoding="async">
+        <img class="topo" src="/marko-topo.avif" alt="" width="820" height="746" loading="lazy" decoding="async">
+      </div>
+      <div class="bio">
+        <p>I’m a full-stack engineer from Čačak, Serbia. I started with React frontends, spent part of 2025 on training data and evaluations for xAI’s Grok, and now build software where a language model does real work.</p>
+        <p>It reads invoices, queries ERPs and cites its sources, and a person approves what it changes.</p>
+        <p class="actions"><a class="btn ghost" href="https://github.com/spasojewagner">GitHub</a><a class="btn ghost" href="https://www.linkedin.com/in/marko-spasojevic-metoda">LinkedIn</a></p>
+      </div>
+    </section>
+
+    <section class="trail" aria-labelledby="trail-title">
+      <div class="stage">
+        <h2 id="trail-title">Experience and education</h2>
+        <div class="climb">
+          <svg viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path class="slope" d="M0 255.7L8 253.0L15 250.7L23 247.0L31 245.0L38 242.8L46 239.6L54 238.4L62 240.0L69 241.2L77 239.3L85 237.2L92 237.0L100 239.2L108 237.4L115 236.8L123 238.9L131 239.7L138 239.0L146 237.1L154 231.5L162 228.7L169 226.2L177 216.9L185 209.0L192 203.0L200 199.5L208 196.4L215 196.1L223 197.8L231 200.4L238 199.5L246 199.0L254 195.3L262 195.5L269 197.7L277 202.0L285 202.8L292 198.5L300 197.0L308 193.6L315 191.2L323 190.8L331 187.6L338 182.9L346 180.5L354 177.2L362 172.1L369 163.7L377 155.9L385 149.4L392 144.9L400 143.8L408 142.2L415 141.7L423 142.1L431 143.9L438 146.8L446 150.2L454 151.0L462 149.9L469 154.4L477 153.5L485 149.7L492 148.5L500 152.0L508 154.6L515 151.3L523 150.0L531 147.8L538 142.8L546 135.0L554 126.9L562 118.4L569 118.5L577 115.2L585 108.1L592 101.9L600 97.4L608 94.7L615 94.6L623 96.8L631 99.4L638 100.4L646 102.4L654 104.9L662 106.5L669 108.7L677 110.2L685 109.2L692 109.1L700 108.2L708 107.0L715 104.9L723 101.7L731 98.1L738 91.6L746 84.5L754 77.1L762 72.7L769 67.5L777 63.0L785 54.5L792 50.2L800 46.6L808 44.1L815 44.2L823 46.1L831 48.5L838 51.7L846 52.7L854 50.2L862 49.5L869 51.9L877 57.3L885 56.8L892 54.4L900 50.6L908 48.6L915 44.3L923 39.2L931 35.6L938 31.3L946 26.5L954 22.6L962 22.1L969 20.8L977 17.2L985 16.4L992 14.4L1000 10.6V300H0z"/><path class="ahead" d="M0 255.7L8 253.0L15 250.7L23 247.0L31 245.0L38 242.8L46 239.6L54 238.4L62 240.0L69 241.2L77 239.3L85 237.2L92 237.0L100 239.2L108 237.4L115 236.8L123 238.9L131 239.7L138 239.0L146 237.1L154 231.5L162 228.7L169 226.2L177 216.9L185 209.0L192 203.0L200 199.5L208 196.4L215 196.1L223 197.8L231 200.4L238 199.5L246 199.0L254 195.3L262 195.5L269 197.7L277 202.0L285 202.8L292 198.5L300 197.0L308 193.6L315 191.2L323 190.8L331 187.6L338 182.9L346 180.5L354 177.2L362 172.1L369 163.7L377 155.9L385 149.4L392 144.9L400 143.8L408 142.2L415 141.7L423 142.1L431 143.9L438 146.8L446 150.2L454 151.0L462 149.9L469 154.4L477 153.5L485 149.7L492 148.5L500 152.0L508 154.6L515 151.3L523 150.0L531 147.8L538 142.8L546 135.0L554 126.9L562 118.4L569 118.5L577 115.2L585 108.1L592 101.9L600 97.4L608 94.7L615 94.6L623 96.8L631 99.4L638 100.4L646 102.4L654 104.9L662 106.5L669 108.7L677 110.2L685 109.2L692 109.1L700 108.2L708 107.0L715 104.9L723 101.7L731 98.1L738 91.6L746 84.5L754 77.1L762 72.7L769 67.5L777 63.0L785 54.5L792 50.2L800 46.6L808 44.1L815 44.2L823 46.1L831 48.5L838 51.7L846 52.7L854 50.2L862 49.5L869 51.9L877 57.3L885 56.8L892 54.4L900 50.6L908 48.6L915 44.3L923 39.2L931 35.6L938 31.3L946 26.5L954 22.6L962 22.1L969 20.8L977 17.2L985 16.4L992 14.4L1000 10.6"/><path class="walked" d="M0 255.7L8 253.0L15 250.7L23 247.0L31 245.0L38 242.8L46 239.6L54 238.4L62 240.0L69 241.2L77 239.3L85 237.2L92 237.0L100 239.2L108 237.4L115 236.8L123 238.9L131 239.7L138 239.0L146 237.1L154 231.5L162 228.7L169 226.2L177 216.9L185 209.0L192 203.0L200 199.5L208 196.4L215 196.1L223 197.8L231 200.4L238 199.5L246 199.0L254 195.3L262 195.5L269 197.7L277 202.0L285 202.8L292 198.5L300 197.0L308 193.6L315 191.2L323 190.8L331 187.6L338 182.9L346 180.5L354 177.2L362 172.1L369 163.7L377 155.9L385 149.4L392 144.9L400 143.8L408 142.2L415 141.7L423 142.1L431 143.9L438 146.8L446 150.2L454 151.0L462 149.9L469 154.4L477 153.5L485 149.7L492 148.5L500 152.0L508 154.6L515 151.3L523 150.0L531 147.8L538 142.8L546 135.0L554 126.9L562 118.4L569 118.5L577 115.2L585 108.1L592 101.9L600 97.4L608 94.7L615 94.6L623 96.8L631 99.4L638 100.4L646 102.4L654 104.9L662 106.5L669 108.7L677 110.2L685 109.2L692 109.1L700 108.2L708 107.0L715 104.9L723 101.7L731 98.1L738 91.6L746 84.5L754 77.1L762 72.7L769 67.5L777 63.0L785 54.5L792 50.2L800 46.6L808 44.1L815 44.2L823 46.1L831 48.5L838 51.7L846 52.7L854 50.2L862 49.5L869 51.9L877 57.3L885 56.8L892 54.4L900 50.6L908 48.6L915 44.3L923 39.2L931 35.6L938 31.3L946 26.5L954 22.6L962 22.1L969 20.8L977 17.2L985 16.4L992 14.4L1000 10.6"/></svg>
+          <span class="spark" aria-hidden="true"></span>
+          <ol>
+          <li style="--h:0.161"><time>2022</time><h3>B.Sc. Information Technology</h3><p>Faculty of Technical Sciences, Čačak. Graduated in 2026.</p></li>
+          <li style="--h:0.346"><time>Jan 2023</time><h3>Frontend Developer</h3><p>Riderly Digital Solutions, one year. React interfaces for a fleet-management SaaS and websites for the agency’s clients.</p></li>
+          <li style="--h:0.527"><time>Feb 2025</time><h3>AI Engineer</h3><p>Vandetta Group, outsourced to xAI, until August. Code samples, interactive environments and output reviews used to train Grok.</p></li>
+          <li style="--h:0.684"><time>Jul 2026</time><h3>Vezista, with Artifision</h3><p>Five months on a product that connects ChatGPT and Claude to business ERPs.</p></li>
+          <li style="--h:0.853"><time>2026</time><h3>M.Sc. Information Technology</h3><p>In progress, at the same faculty.</p></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="gate">
+      <div class="stage">
+        <h2 class="unseen">Work</h2>
+        <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M246.1 655Q239.9 655 238.8 648.6L173.5 258.2Q171.8 248.9 179.6 248.9H257.3Q264.2 248.9 265.3 255.3L283 380.8Q287 411.2 289.2 438.4Q291.3 465.7 292.6 494.6Q293.9 523.5 294.1 558.6H295.4Q297.5 537.1 300.6 515Q303.7 493 307.9 471.5L333.9 336.5L319.9 269.3Q317.2 258.7 325.6 258.7H400.1Q406.1 258.7 407.2 265.2L436.9 467.9Q440 490.5 442.8 513Q445.6 535.5 447 558.6H448.2Q448.9 522.9 450 494Q451 465.1 453.2 437.1Q455.4 409.1 459.4 376.7L476.3 255.8Q477.5 248.9 483.7 248.9H561Q568.4 248.9 566.7 258.2L500.1 648.1Q499 655 493.2 655H408.9Q401.5 655 400.4 648.6L383.1 531.2Q380 510.5 377.3 490.4Q374.6 470.3 371.7 449.6H370.4Q367.4 470.3 364.3 490.3Q361.2 510.4 357.6 531L337.5 648.6Q336.9 652.1 334.7 653.6Q332.4 655 329.6 655ZM716.6 658.7Q652.8 658.7 619.5 622.3Q586.3 585.9 586.3 515.5V389.1Q586.3 318 619.5 281.6Q652.8 245.2 716.6 245.2Q780.4 245.2 813.7 281.6Q847 318 847 389.1V515.5Q847 585.9 813.7 622.3Q780.4 658.7 716.6 658.7ZM716.6 576.4Q737.4 576.4 746.3 562.1Q755.3 547.7 755.3 512.4V392.1Q755.3 356.2 746.3 341.8Q737.4 327.5 716.6 327.5Q695.9 327.5 686.9 341.8Q678 356.2 678 392.1V512.4Q678 547.7 686.9 562.1Q695.9 576.4 716.6 576.4ZM890.9 655Q884 655 884 646.9V257Q884 248.9 890.9 248.9H992.7Q1059.4 248.9 1090.4 278.2Q1121.4 307.5 1121.4 373Q1121.4 417 1109.8 444.2Q1098.3 471.4 1073.7 484.3L1073.2 485.4L1137.6 645.1Q1140.8 655 1132.7 655H1047.7Q1041 655 1039.2 649.8L988.2 501.7H975.7V646.9Q975.7 655 968.8 655ZM975.7 426.3H992.9Q1012.2 426.3 1020.9 414.2Q1029.7 402 1029.7 377.1Q1029.7 353.1 1020.7 341.7Q1011.7 330.2 992.5 330.2H975.7ZM1171.1 655Q1164.2 655 1164.2 646.9V257Q1164.2 248.9 1171.1 248.9H1249Q1255.9 248.9 1255.9 257V325.9Q1255.9 337.9 1255.4 356.3Q1254.8 374.7 1254 392.8Q1253.2 410.8 1252 423.4H1253.2Q1258.7 405 1265.3 379.9Q1272 354.9 1284.3 326.5L1317.2 253.4Q1318.8 248.9 1324.7 248.9H1411.6Q1419.9 248.9 1415.7 258.8L1343.3 420.7L1428.3 645.1Q1432.4 655 1423.3 655H1331Q1324.7 655 1323 649.8L1276.6 497.8L1255.9 536.8V646.9Q1255.9 655 1249 655Z"/></svg>
+      </div>
+    </section>
+
+    <div class="projects" id="work">
+    <article class="project" id="sef-kopilot">
+      <div class="text">
+        <h3 translate="no">SEF Kopilot</h3>
+        <p>Checks Serbian and EU e-invoices before they are sent. A validator finds the errors, a language model explains each one with the regulation it breaks, and the repair waits for your approval.</p>
+        <ul class="facts"><li><b>3,950+</b> tests</li><li><b>16</b> MCP tools for Claude and ChatGPT</li><li><b>100%</b> agreement with the official rule sets in evaluations</li></ul>
+        <p class="tech">Python, FastAPI, PostgreSQL with pgvector, Next.js, MCP, OAuth 2.1</p>
+        <p class="actions"><a class="btn" href="https://sef-kopilot.vercel.app/en">Open SEF Kopilot</a><a class="btn ghost" href="https://github.com/spasojewagner/sef-kopilot">Code</a></p>
+      </div>
+      <div class="shots">
+        <img src="/work/sef-1.avif" alt="SEF Kopilot home page: an invoice with a wrong type code, the rule it breaks and the approved repair" width="1266" height="790" loading="lazy" decoding="async">
+        <img src="/work/sef-2.avif" alt="A photographed paper invoice read into fields that a person reviews" width="1360" height="960" loading="lazy" decoding="async">
+      </div>
+    </article>
+    <article class="project" id="korpa">
+      <div class="text">
+        <h3 translate="no">Korpa</h3>
+        <p>Serbian retailers have to publish their prices as open data. Korpa turns those files into one search, finds the store where your basket is cheapest, and grades how clean each retailer’s data is.</p>
+        <ul class="facts"><li><b>76,673</b> valid price records from five retailers</li><li><b>Under 36&nbsp;ms</b> for 95% of searches, on 720,000 prices</li><li><b>99 to 100</b> Lighthouse performance on all five main pages</li></ul>
+        <p class="tech">Python, FastAPI, GraphQL, PostgreSQL, React 19, TypeScript, Gemini, MCP</p>
+        <p class="actions"><a class="btn" href="https://ai-korpa.vercel.app">Open Korpa</a><a class="btn ghost" href="https://github.com/spasojewagner/korpa">Code</a></p>
+      </div>
+      <div class="shots">
+        <img src="/work/korpa-1.avif" alt="Korpa home page with the line Same basket, different bill, in Serbian" width="1360" height="850" loading="lazy" decoding="async">
+        <img src="/work/korpa-2.avif" alt="The basket page, where a sentence becomes a shopping list" width="1360" height="850" loading="lazy" decoding="async">
+      </div>
+    </article>
+    <article class="project" id="vezista">
+      <div class="text">
+        <h3 translate="no">Vezista</h3>
+        <p>Lets business owners ask ChatGPT or Claude about stock, sales and debts in their own ERP. Each company decides what the assistant may see, and every change needs approval in the chat.</p>
+        <p class="note">Built with Artifision, July to November 2026.</p>
+        <ul class="facts"><li><b>300</b> tools across BizniSoft, Infosys and Minimax</li><li><b>525</b> tests</li></ul>
+        <p class="tech">Laravel, Filament, Livewire, MCP, OAuth 2.1, Laravel Forge</p>
+        <p class="actions"><a class="btn" href="https://vezista.io">Open Vezista</a></p>
+      </div>
+      <div class="shots">
+        <img src="/work/vezista-1.avif" alt="Vezista home page: Your apps. Your AI. Connected." width="1360" height="849" loading="lazy" decoding="async">
+      </div>
+    </article>
+    <article class="project" id="stem-agent">
+      <div class="text">
+        <h3 translate="no">Stem Agent</h3>
+        <p>An agent that starts with no purpose and grows into the environment it is placed in. It writes its own instructions, Python tools and sub-agents, and keeps a change only when the change scores better.</p>
+        <ul class="facts"><li><b>3</b> environments, scored on tasks it never trained on</li><li><b>145</b> tests</li><li><b>1</b> git commit for every accepted change</li></ul>
+        <p class="tech">Python, FastAPI, React, TypeScript, Groq, Docker</p>
+        <p class="actions"><a class="btn" href="https://github.com/spasojewagner/stem-agent">Code</a></p>
+      </div>
+      <div class="shots">
+        <img src="/work/stem-1.avif" alt="Stem Studio showing a run, its lineage and the best generation" width="1360" height="850" loading="lazy" decoding="async">
+        <img src="/work/stem-2.avif" alt="Evaluation matrix of grown agents against each environment" width="1360" height="760" loading="lazy" decoding="async">
+      </div>
+    </article>
+    <article class="project" id="mini-order-admin">
+      <div class="text">
+        <h3 translate="no">Mini Order Admin</h3>
+        <p>Back office and customer portal for a wholesale distributor. Orders, stock and VAT invoices follow one workflow, whether a person or an AI client places the order.</p>
+        <ul class="facts"><li><b>105</b> tests</li><li><b>4</b> roles, each with its own screens</li></ul>
+        <p class="tech">Laravel 12, Filament 5, React, Inertia, MCP, PHPUnit</p>
+        <p class="actions"><a class="btn" href="https://github.com/spasojewagner/mini-order-admin">Code</a></p>
+      </div>
+      <div class="shots">
+        <img src="/work/order-1.avif" alt="Dashboard with orders to confirm, stock to reorder and revenue per day" width="1360" height="850" loading="lazy" decoding="async">
+        <img src="/work/order-2.avif" alt="Order board with columns from new to shipped" width="1360" height="850" loading="lazy" decoding="async">
+      </div>
+    </article>
+    </div>
+
+    <section class="more" aria-labelledby="more-title">
+      <h2 id="more-title">More projects</h2>
+      <div class="folders" role="tablist" aria-labelledby="more-title">
+        <button class="folder" role="tab" id="tab-ai-data" aria-controls="ai-data" aria-selected="true">
+          <span class="papers"><img src="/work/pressline.avif" alt="" width="900" height="562" loading="lazy" decoding="async"><img src="/work/turbot.avif" alt="" width="900" height="537" loading="lazy" decoding="async"></span>
+          <span class="flap"><span>AI and data</span><span class="count">2</span></span>
+        </button>
+        <button class="folder" role="tab" id="tab-realtime-commerce" aria-controls="realtime-commerce" aria-selected="false" tabindex="-1">
+          <span class="papers"><img src="/work/ebook.avif" alt="" width="900" height="488" loading="lazy" decoding="async"><img src="/work/voxella.avif" alt="" width="900" height="562" loading="lazy" decoding="async"></span>
+          <span class="flap"><span>Real time and commerce</span><span class="count">4</span></span>
+        </button>
+        <button class="folder" role="tab" id="tab-other-stacks" aria-controls="other-stacks" aria-selected="false" tabindex="-1">
+          <span class="papers"><img src="/work/racuni.avif" alt="" width="900" height="520" loading="lazy" decoding="async"></span>
+          <span class="flap"><span>Other stacks</span><span class="count">3</span></span>
+        </button>
+      </div>
+      <div role="tabpanel" id="ai-data" aria-labelledby="tab-ai-data">
+        <ul class="archive">
+          <li><h3 translate="no"><a href="https://github.com/spasojewagner/turbot">Turbot</a></h3><p>Answers questions about a travel agency’s PDF price lists and cites the source behind every answer. When the data is missing, it says so.</p><p class="tech">Next.js, LangChain, Pinecone, Gemini</p></li>
+          <li><h3 translate="no"><a href="https://github.com/spasojewagner/pressline-monitor">Pressline Monitor</a></h3><p>Simulated metal-stamping telemetry with OEE analytics, die-wear detection and an audited maintenance log.</p><p class="tech">Python, MQTT, PostgreSQL, React</p></li>
+        </ul>
+      </div>
+      <div role="tabpanel" id="realtime-commerce" aria-labelledby="tab-realtime-commerce">
+        <ul class="archive">
+          <li><h3 translate="no"><a href="https://github.com/spasojewagner/chat-app-voxella">VoxElla</a></h3><p>One-to-one chat with read receipts, typing indicators and presence across tabs and devices.</p><p class="tech">React 19, Socket.IO, Node.js, MongoDB</p></li>
+          <li><h3 translate="no"><a href="https://github.com/spasojewagner/e-commerce-tehnotrade">TehnoTrade</a></h3><p>Online store for a real client, with an admin dashboard and a catalog moved over from WordPress.</p><p class="tech">React, TypeScript, Express, MongoDB</p></li>
+          <li><h3 translate="no"><a href="https://github.com/spasojewagner/auctionchain">AuctionChain</a></h3><p>Auctions with escrow: a bid locks the money, being outbid returns it. University project by a team of three.</p><p class="tech">Laravel 11, MySQL, Stripe, Groq</p></li>
+          <li><h3 translate="no"><a href="https://github.com/spasojewagner/e-book-commerce">E-Book Commerce</a></h3><p>Online store for PDF e-books. Customers pay by card, and the books arrive by email with personal download links.</p><p class="tech">React 19, TypeScript, Express, MongoDB, Stripe</p></li>
+        </ul>
+      </div>
+      <div role="tabpanel" id="other-stacks" aria-labelledby="tab-other-stacks">
+        <ul class="archive">
+          <li><h3 translate="no"><a href="https://github.com/spasojewagner/racuni-bojic">Računi Bojić</a></h3><p>Invoices and delivery notes for a family farm. Works offline, on a computer that still runs Windows&nbsp;8.1.</p><p class="tech">Electron, TypeScript, SQLite</p></li>
+          <li><h3 translate="no"><a href="https://github.com/spasojewagner/fitness-app-spring-boot">Fitness Coach</a></h3><p>Lets personal trainers plan workouts exercise by exercise and follow each client’s body stats over time.</p><p class="tech">Java, Spring Boot, MySQL, React 19</p></li>
+          <li><h3 translate="no"><a href="https://github.com/spasojewagner/Sistem-za-upravljanje-teretanom">Gym Management</a></h3><p>Members, trainers, memberships and check-ins in one system. University project by a team of three.</p><p class="tech">C#, .NET, React, SQL</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="stack" aria-labelledby="stack-title">
+      <h2 id="stack-title">What I work with</h2>
+      <dl>
+      <div><dt><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 25 16 6l12 19z" fill="currentColor"/></svg>AI</dt><dd>MCP, RAG, agents with tool calling, LLM evaluation, vector search, Vercel AI SDK, LangChain</dd></div>
+      <div><dt><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="16" cy="16" rx="13" ry="10"/><ellipse cx="17" cy="15" rx="8" ry="5.6"/><ellipse cx="18" cy="14.4" rx="3" ry="1.8"/></g></svg>Languages</dt><dd>TypeScript, JavaScript, Python, PHP, SQL, Java, C#, Kotlin</dd></div>
+      <div><dt><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 26C9 26 8 17 15 17s6-10 14-11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-dasharray="5 4"/></svg>Frontend</dt><dd>React, Next.js, Tailwind, TanStack Query, Zustand, Redux</dd></div>
+      <div><dt><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 11c5-5 8 4 13 0s8-5 13 0M3 21c5-5 8 4 13 0s8-5 13 0" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>Backend</dt><dd>Node.js, Express, FastAPI, Laravel, GraphQL, WebSockets, OAuth 2.1, Spring Boot, .NET</dd></div>
+      <div><dt><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 18c-1-7 6-10 12-9s12 2 11 8-7 8-13 7S6 23 5 18z" fill="currentColor"/></svg>Data</dt><dd>PostgreSQL with pgvector, MySQL, MongoDB, SQLite, Pinecone, Firebase</dd></div>
+      <div><dt><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 16 16 6l12 10v11H4z" fill="currentColor"/></svg>Testing and delivery</dt><dd>pytest, Vitest, Playwright, PHPUnit, Docker, GitHub Actions, Vercel, Cloudflare</dd></div>
+      </dl>
+    </section>
+
+    <section class="off" aria-labelledby="off-title">
+      <div class="stage">
+        <div class="words">
+          <h2 id="off-title">Away from the keyboard</h2>
+          <p>I’ve done street workout for six years, and took third place at the IFBB Junior Fitness Challenge World Championship in Čačak.</p>
+        </div>
+        <figure class="p1"><img src="/me/medal.avif" alt="Marko with a medal and a third-place certificate" width="670" height="950" loading="lazy" decoding="async"></figure>
+        <figure class="p2"><img src="/me/graduation.avif" alt="Marko in front of the Faculty of Technical Sciences in Čačak, holding his thesis" width="760" height="1020" loading="lazy" decoding="async"></figure>
+        <figure class="p3"><img src="/me/gym.avif" alt="Marko leaning on a barbell in the gym" width="900" height="1014" loading="lazy" decoding="async"></figure>
+      </div>
+    </section>
+
+    <section class="finale">
+      <span class="end" id="contact"></span>
+      <div class="stage">
+        <img class="hiker" src="/scene/hiker-day.avif" alt="" width="2160" height="1050" loading="lazy" decoding="async">
+        <div class="lede">
+          <h2>Let’s talk</h2>
+          <p>I’m open to full-stack and AI roles. Email is the quickest way to reach me.</p>
+          <p class="mail"><a href="mailto:markospasojevic758@gmail.com">markospasojevic758@gmail.com</a></p>
+          <p class="actions"><button class="btn" type="button" id="copy" aria-live="polite">Copy email</button><a class="btn ghost" href="/Marko-Spasojevic-CV.pdf">Download CV</a></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>The landscape is modelled on the Ovčar-Kablar gorge near Čačak. Seen from Kablar, the sun of the winter solstice rises right behind Ovčar.</p>
+    <p><a href="https://github.com/spasojewagner/portfolio">Source code</a><a href="https://github.com/spasojewagner">GitHub</a><a href="https://www.linkedin.com/in/marko-spasojevic-metoda">LinkedIn</a></p>
+  </footer>
+</body>
+</html>

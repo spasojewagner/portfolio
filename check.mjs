@@ -1,0 +1,29 @@
+// npm run check: opens the built site in Chrome and fails if something a visitor relies on is broken
+import assert from 'node:assert/strict'
+import { chromium } from 'playwright'
+import { preview } from 'vite'
+
+const server = await preview(), url = server.resolvedUrls.local[0]
+const browser = await chromium.launch({ channel: 'chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+const visitors = {
+  desktop: { viewport: { width: 1440, height: 810 } },
+  phone: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
+  'reduced motion': { viewport: { width: 1440, height: 810 }, reducedMotion: 'reduce' },
+}
+for (const [name, options] of Object.entries(visitors)) {
+  const page = await browser.newPage(options), broken = []
+  page.on('pageerror', e => broken.push(e.message)); page.on('response', r => { if (r.status() >= 400) broken.push(`${r.status()} ${r.url()}`) })
+  await page.goto(url); await page.waitForSelector('html.gl', { timeout: 60_000 })
+  // every menu link ends where its content can be read
+  for (const [link, content] of [['Work', '#sef-kopilot h3'], ['Contact', '.mail a'], ['About', '.about h2'], ['Home', '.hero .actions']]) {
+    await page.locator('.nav a', { hasText: link }).click()
+    await page.waitForFunction(([link, content]) => {
+      const e = document.querySelector(content), r = e.getBoundingClientRect()
+      return r.top >= 0 && r.bottom <= innerHeight && e.checkVisibility({ opacityProperty: true }) && document.querySelector('.nav [aria-current]').textContent === link
+    }, [link, content], { timeout: 15_000 })
+  }
+  assert.equal(await page.evaluate(() => Math.max(innerWidth, document.documentElement.scrollWidth)), options.viewport.width, 'the page is wider than the screen')
+  await page.evaluate(() => document.querySelectorAll('img').forEach(i => { i.loading = 'eager' })); await page.waitForLoadState('networkidle')
+  assert.deepEqual(broken, [], name); console.log('ok', name); await page.close()
+}
+await browser.close(); server.httpServer.close()
