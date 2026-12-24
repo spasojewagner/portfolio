@@ -142,11 +142,11 @@ main section, .projects { position: relative; }
 /* photographs flying up from the map */
 .off { height: 260svh; }
 .off .stage { perspective: 1100px; }
-.words { position: absolute; left: var(--side); top: 15svh; width: min(540px, 38vw); z-index: 2; }
+.words { position: absolute; left: var(--side); top: 15svh; width: min(600px, 38vw); z-index: 2; }
 .words h2 { font-size: clamp(60px, 7.4vw, 132px); margin-bottom: 24px; }
 .off figure { position: absolute; will-change: transform; }
 .off figure img { border-radius: var(--round); width: 100%; box-shadow: 0 50px 90px -30px rgb(12 48 58 / .6); }
-.p1 { width: min(25vw, 48svh); right: 27vw; top: 13svh; } .p2 { width: min(20vw, 38svh); right: var(--side); top: 26svh; } .p3 { width: min(17.5vw, 30svh); left: 25vw; bottom: 5svh; }
+.p1 { width: min(25vw, 48svh); right: 27vw; top: 13svh; } .p2 { width: min(20vw, 38svh); right: var(--side); top: 26svh; } .p3 { width: min(17.5vw, 30svh); left: 25vw; bottom: 5svh; } .p4 { width: min(16vw, 25svh); left: var(--side); bottom: 6svh; }
 
 /* last shot: the same place, with the sun up */
 .finale { height: 240svh; } .end { position: absolute; bottom: 0; height: 100svh; } /* #contact lands on the finished shot */
@@ -189,7 +189,7 @@ footer p:first-child { max-width: 62ch; color: #a9c1c5; } footer p:last-child { 
   .flap { flex-direction: column-reverse; align-items: start; justify-content: flex-start; gap: 4px; padding: 0 8% 8%; font-size: 15px; }
   .stack dl { grid-template-columns: 1fr; gap: 28px; }
   .off { height: auto; padding: 10svh var(--side); } .off .stage { position: static; height: auto; overflow: visible; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .words { position: static; width: auto; grid-column: 1 / -1; margin-bottom: 16px; } .off figure { position: static; width: auto; } .p1 { grid-column: 1 / -1; }
+  .words { position: static; width: auto; grid-column: 1 / -1; margin-bottom: 16px; } .off figure { position: static; width: auto; } .p1, .p4 { grid-column: 1 / -1; } .p4 img { aspect-ratio: 3 / 2; object-fit: cover; object-position: 50% 8%; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

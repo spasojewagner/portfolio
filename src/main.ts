@@ -165,6 +165,7 @@ if (still) { // no flight and no pinning: the backdrop changes while it is out o
 
     gsap.timeline({ scrollTrigger: { trigger: '.off', start: 'top 45%', end: 'bottom bottom', scrub: true }, defaults: { ease: 'power1.out', duration: .5 } })
       .fromTo('.p2', { z: -3600, x: -260, opacity: 0, rotation: 22 }, { z: 0, x: 0, opacity: 1, rotation: 3 }, 0)
+      .fromTo('.p4', { z: -3700, x: 300, opacity: 0, rotation: 24 }, { z: 0, x: 0, opacity: 1, rotation: 3 }, .07)
       .fromTo('.p3', { z: -3900, x: 420, opacity: 0, rotation: -26 }, { z: 0, x: 0, opacity: 1, rotation: -4 }, .14)
       .fromTo('.p1', { z: -4200, y: 160, opacity: 0, rotation: 16 }, { z: 0, y: 0, opacity: 1, rotation: -2 }, .28)
   })
