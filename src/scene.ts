@@ -131,7 +131,7 @@ export async function createScene(canvas: HTMLCanvasElement, context: WebGL2Rend
     pace(gap); dirty = false; drawn = ms; render(ms / 1000)
   })
   document.addEventListener('visibilitychange', () => { on = !document.hidden; invalidate() })
-  return { invalidate, render, renderer }
+  return { invalidate }
 }
 
 /** A grid that is fine over the gorge and three times coarser towards the edges, where nothing comes close to the camera. */
