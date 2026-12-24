@@ -35,9 +35,23 @@ function compose() {
 const follow = (trigger: string, key: keyof typeof at, start = 'top top', end = 'bottom bottom', endTrigger = trigger) =>
   ScrollTrigger.create({ trigger, start, end, endTrigger, onUpdate: s => { at[key] = s.progress; compose() }, onRefresh: s => { at[key] = s.progress; compose() } })
 
-const ready = import('./scene').then(m => m.createScene($<HTMLCanvasElement>('#land'))).then(s => { invalidate = s.invalidate; root.classList.add('gl') })
-  .catch(e => console.warn('No WebGL scene, keeping the still version.', e))
-$('#land').addEventListener('webglcontextlost', () => root.classList.remove('gl'))
+const canvas = $<HTMLCanvasElement>('#land')
+// Opaque, unlike the canvas three would ask for, so the page does not show through soft tree edges.
+// Without a graphics card the scene would crawl, so the still pictures stay instead; ?software runs it anyway, for npm run check.
+const gl = canvas.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'high-performance' })
+function drawnByProcessor(g: WebGL2RenderingContext) {
+  const name = g.getParameter(g.RENDERER), more = name === 'WebKit WebGL' && g.getExtension('WEBGL_debug_renderer_info') // Chrome hides the name here, Firefox gives it right away
+  return /swiftshader|llvmpipe|basic render/i.test(more ? g.getParameter(more.UNMASKED_RENDERER_WEBGL) : name)
+}
+const flat = () => { root.classList.remove('gl'); root.classList.add('flat'); ScrollTrigger.refresh() }
+async function start() {
+  if (!gl || drawnByProcessor(gl) && !location.search.includes('software')) return flat()
+  const light = matchMedia('(max-width: 800px)').matches ? 'light-1k.avif' : 'light.avif' // fetched while the scene's code is still on its way
+  for (const [as, file] of [['fetch', 'terrain.bin'], ['image', light]]) document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as, href: `/scene/${file}`, crossOrigin: 'anonymous' }))
+  try { invalidate = (await (await import('./scene')).createScene(canvas, gl)).invalidate; root.classList.add('gl') } catch (e) { console.warn('Keeping the still pictures.', e); flat() }
+}
+const ready = start()
+canvas.addEventListener('webglcontextlost', flat)
 
 // ---- arrival: the signature finishes, a hole opens in the dark, the name rises out of the mist
 if (still) { view.rise = 1; ready.then(() => invalidate()) } else {

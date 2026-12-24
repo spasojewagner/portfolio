@@ -24,10 +24,8 @@ async function heights() {
   return h
 }
 
-export async function createScene(canvas: HTMLCanvasElement) {
+export async function createScene(canvas: HTMLCanvasElement, context: WebGL2RenderingContext) {
   const small = matchMedia('(max-width: 800px)').matches
-  // three always asks for a see-through canvas; an opaque one keeps the page from showing through soft tree edges
-  const context = canvas.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'high-performance' }) ?? undefined
   const renderer = new WebGLRenderer({ canvas, context })
   const scene = new Scene(), camera = new PerspectiveCamera(38, 1, 4, 16000)
   const load = (f: string) => new TextureLoader().loadAsync(`/scene/${f}`)

@@ -13,7 +13,7 @@ const visitors = {
 for (const [name, options] of Object.entries(visitors)) {
   const page = await browser.newPage(options), broken = []
   page.on('pageerror', e => broken.push(e.message)); page.on('response', r => { if (r.status() >= 400) broken.push(`${r.status()} ${r.url()}`) })
-  await page.goto(url); await page.waitForSelector('html.gl', { timeout: 60_000 })
+  await page.goto(url + '?software'); await page.waitForSelector('html.gl', { timeout: 60_000 })
   // every menu link ends where its content can be read
   for (const [link, content] of [['Work', '#sef-kopilot h3'], ['Contact', '.mail a'], ['About', '.about h2'], ['Home', '.hero .actions']]) {
     await page.locator('.nav a', { hasText: link }).click()

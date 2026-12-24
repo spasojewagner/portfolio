@@ -160,7 +160,8 @@ footer p:first-child { max-width: 62ch; color: #a9c1c5; } footer p:last-child { 
 /* until the WebGL scene is ready, and wherever it never is, the page keeps its own backgrounds */
 :root:not(.gl) #land { visibility: hidden; }
 :root:not(.gl) .hero .stage { background: center / cover url(/scene/poster.avif); } :root:not(.gl) .finale .stage { background: center / cover url(/scene/poster-day.avif); }
-:root:not(.gl) :is(.gate, .projects, .more, .stack, .off) { background: var(--mist); }
+:root:not(.gl) :is(.projects, .more, .stack, .off) { background: var(--mist); }
+.flat .hero, .flat .finale { height: 160svh; } .flat .gate { height: 200svh; } .flat .gate path { opacity: 1 !important; } /* nothing flies past here, and the letter stays to become the page */
 
 /* upright screens: the signs stack in two lines and the hiker stands in the middle */
 @media (max-aspect-ratio: 9/10) {
