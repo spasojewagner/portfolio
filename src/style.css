@@ -90,7 +90,7 @@ main section, .projects { position: relative; }
 .climb li::before { content: ''; position: absolute; left: 6%; top: calc(var(--chart) * (1 - var(--h))); height: calc(var(--chart) * var(--h) + 14px); border-left: 1.5px dashed currentColor; opacity: .5; }
 .climb li::after { content: ''; position: absolute; left: 6%; top: calc(var(--chart) * (1 - var(--h))); width: 26px; height: 26px; margin: -13px; border-radius: 50%; background: radial-gradient(#fff 34%, var(--off, #55717a) 38%); transition: scale .5s var(--out); }
 .climb li.on { opacity: 1; } .climb li.on::after { --off: var(--blaze); scale: 1.25; }
-.climb time { font-weight: 650; }
+.when { font-size: min(1em, 1.6vw); font-weight: 650; white-space: nowrap; }
 .climb h3 { font-size: 1.16em; line-height: 1.22; margin: 2px 0 6px; }
 .climb p { font-size: .94em; line-height: 1.45; }
 
@@ -185,7 +185,7 @@ footer p:first-child { max-width: 62ch; color: #a9c1c5; } footer p:last-child { 
   .trail { height: auto; } .trail .stage { position: static; height: auto; overflow: visible; padding-block: 12svh; gap: 40px; }
   .climb { --chart: 40vw; margin-top: 0; padding-top: calc(var(--chart) + 44px); }
   .climb ol { grid-template-columns: 1fr; gap: 34px; border-left: 2px dashed rgb(229 237 235 / .4); margin-left: 13px; height: auto; position: relative; }
-  .climb li { padding: 0 0 0 34px; } .climb li::before { display: none; } .climb li::after { left: -1px; top: 13px; }
+  .climb li { padding: 0 0 0 34px; } .when { font-size: 1em; } .climb li::before { display: none; } .climb li::after { left: -1px; top: 13px; }
   .project { grid-template-columns: 1fr; padding-block: 7svh; } .text { position: static; padding: 0; } .text h3 { font-size: 21vw; } .shots { order: -1; gap: 18px; } .shots img:nth-child(2) { width: 88%; }
   .more { padding-top: 12svh; } .folders { gap: 10px; margin-top: 10svh; } .folder { aspect-ratio: .78; } .folder .papers { inset: 14% 7% 40%; } .count { font-size: 1.7em; }
   .flap { flex-direction: column-reverse; align-items: start; justify-content: flex-start; gap: 4px; padding: 0 8% 8%; font-size: 15px; }
