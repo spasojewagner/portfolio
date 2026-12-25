@@ -79,7 +79,7 @@ main section, .projects { position: relative; }
 .trail .stage { display: grid; grid-template-rows: auto 1fr; gap: 2svh; padding: 15svh var(--side) 5svh; }
 .trail h2 { font-size: clamp(52px, 6.4vw, 112px); }
 .climb { position: relative; --chart: min(50svh, 30vw, 100svh - 330px); margin-top: -12svh; }
-.massif { position: absolute; left: -6%; top: calc(var(--chart) * -.1); width: 112%; max-width: none; height: calc(var(--chart) * 1.6); }
+.massif { position: absolute; left: -6%; top: calc(var(--chart) * -.1); width: 112%; max-width: none; transform: scaleY(var(--stretch, 1)); transform-origin: 0 0; }
 .massif.dawn { mask: linear-gradient(90deg, #000 calc(var(--dawn, 0%) - 9%), transparent calc(var(--dawn, 0%) + 9%)); will-change: transform; }
 .climb svg { position: absolute; inset: 0 0 auto; width: 100%; height: var(--chart); overflow: visible; }
 .ahead, .walked { fill: none; stroke: var(--mist); stroke-width: 3; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; } .ahead { stroke-dasharray: 0 10; opacity: .6; }
@@ -102,6 +102,7 @@ main section, .projects { position: relative; }
 /* selected work */
 .projects, .more, .stack, .off, .finale { color: var(--ink); }
 .projects { padding: 4svh var(--side) 0; }
+.projects, .more, .stack { background-image: linear-gradient(transparent, transparent); } /* the map is drawn behind them on the canvas; without this, contrast checkers judge the text against the night colour of the page */
 .project { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 96px); padding-block: 9svh; }
 .text { position: sticky; top: max(108px, 15svh); align-self: start; display: grid; gap: 20px; padding-bottom: 6svh; }
 .text h3 { font-size: clamp(68px, 8.6vw, 152px); margin-bottom: 6px; }

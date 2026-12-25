@@ -121,6 +121,7 @@ function walk(p: number) { // returns how far along the page he is, 0 to 1
   climber.style.transform = `translate(${left}px, ${y / 300 * height}px) scaleX(${p < was ? -1 : 1})`
   if (p !== was) { show(Math.floor(left / (climber.offsetWidth * .831) * 16) % 16); rest.restart(true); was = p } // one whole step is .831 of his picture wide, so his feet stay where he puts them
   $('.walked').style.clipPath = `inset(-20px ${100 - p * 100}% -20px -20px)`; climb.style.setProperty('--dawn', `${p * 118 - 9}%`)
+  climb.style.setProperty('--stretch', String(height * 1.6 / $('.massif').offsetHeight)) // the painted ridge has to lie under the path whatever the shape of the screen
   return x / 1000
 }
 
