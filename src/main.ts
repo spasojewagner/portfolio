@@ -110,12 +110,27 @@ $('#copy').addEventListener('click', async e => {
 // ---- scroll
 for (const [i, trigger] of ['.hero', '.about', '.gate', '.finale'].entries()) if (i) ScrollTrigger.create({ trigger, start: 'top 50%', onEnter: () => activate(i), onLeaveBack: () => activate(i - 1) })
 
+// the climb: he walks the ridge, the path behind him lights up and the dawn follows him to the summit
+const ridge = $('.walked').getAttribute('d')!.match(/[\d.]+ [\d.]+/g)!.map(p => p.split(' ').map(Number)), climb = $('.climb'), climber = $('.climber'), frames = $('.climber img')
+const show = (frame: number) => { frames.style.transform = `translateX(${-frame / 17 * 100}%)` } // sixteen phases of a step, then the pose in which he stands
+const rest = gsap.delayedCall(.2, () => show(16))
+let was = 0
+function walk(p: number) { // returns how far along the page he is, 0 to 1
+  const i = p * (ridge.length - 1), k = Math.min(ridge.length - 2, Math.floor(i)), [x, y] = gsap.utils.interpolate(ridge[k], ridge[k + 1], i - k)
+  const { width, height } = $('.climb svg').getBoundingClientRect(), left = x / 1000 * width
+  climber.style.transform = `translate(${left}px, ${y / 300 * height}px) scaleX(${p < was ? -1 : 1})`
+  if (p !== was) { show(Math.floor(left / (climber.offsetWidth * .831) * 16) % 16); rest.restart(true); was = p } // one whole step is .831 of his picture wide, so his feet stay where he puts them
+  $('.walked').style.clipPath = `inset(-20px ${100 - p * 100}% -20px -20px)`; climb.style.setProperty('--dawn', `${p * 118 - 9}%`)
+  return x / 1000
+}
+
 if (still) { // no flight and no pinning: the backdrop changes while it is out of sight
   const cut = (trigger: string, on: () => void, off: () => void) => ScrollTrigger.create({ trigger, start: 'top 60%', onEnter: () => { on(); compose() }, onLeaveBack: () => { off(); compose() } })
   cut('.about', () => { at.hero = 1 }, () => { at.hero = 0 })
   cut('.projects', () => { at.gate = 1 }, () => { at.gate = 0 })
   cut('.finale', () => { at.end = 1 }, () => { at.end = 0 })
   each('.climb li', li => li.classList.add('on'))
+  ScrollTrigger.create({ trigger: '.climb', onRefresh: () => walk(1) })
   compose()
 } else {
   const lenis = new Lenis({ anchors: { duration: 3, easing: gsap.parseEase('power2.inOut') }, lerp: .11 }) // a menu click is a ride through the scene
@@ -152,16 +167,8 @@ if (still) { // no flight and no pinning: the backdrop changes while it is out o
 
   const fit = gsap.matchMedia()
   fit.add('(min-width: 901px)', () => {
-    // the climb: light runs along the profile and wakes up each stop
-    const ridge = $('.walked').getAttribute('d')!.match(/[\d.]+ [\d.]+/g)!.map(p => p.split(' ').map(Number)), spark = $('.spark'), stops = [...document.querySelectorAll('.climb li')]
-    const walk = (p: number) => {
-      const i = p * (ridge.length - 1), k = Math.min(ridge.length - 2, Math.floor(i)), y = gsap.utils.interpolate(ridge[k][1], ridge[k + 1][1], i - k)
-      $('.walked').style.clipPath = `inset(-20px ${100 - p * 100}% -20px -20px)`
-      spark.style.left = `${p * 100}%`; spark.style.top = `calc(var(--chart) * ${y / 300})`
-      stops.forEach((s, n) => s.classList.toggle('on', p >= .012 + n / stops.length))
-    }
-    walk(0)
-    ScrollTrigger.create({ trigger: '.trail', start: 'top 25%', end: 'bottom bottom', onUpdate: s => walk(ramp(0, .93, s.progress)) })
+    const stops = [...document.querySelectorAll('.climb li')], reach = (s: ScrollTrigger) => { const x = walk(ramp(0, .93, s.progress)); stops.forEach((li, n) => li.classList.toggle('on', x >= .012 + n / stops.length)) }
+    ScrollTrigger.create({ trigger: '.trail', start: 'top 25%', end: 'bottom bottom', onUpdate: reach, onRefresh: reach })
 
     gsap.timeline({ scrollTrigger: { trigger: '.off', start: 'top 45%', end: 'bottom bottom', scrub: true }, defaults: { ease: 'power1.out', duration: .5 } })
       .fromTo('.p2', { z: -3600, x: -260, opacity: 0, rotation: 22 }, { z: 0, x: 0, opacity: 1, rotation: 3 }, 0)
@@ -169,7 +176,10 @@ if (still) { // no flight and no pinning: the backdrop changes while it is out o
       .fromTo('.p3', { z: -3900, x: 420, opacity: 0, rotation: -26 }, { z: 0, x: 0, opacity: 1, rotation: -4 }, .14)
       .fromTo('.p1', { z: -4200, y: 160, opacity: 0, rotation: 16 }, { z: 0, y: 0, opacity: 1, rotation: -2 }, .28)
   })
-  fit.add('(max-width: 900px)', () => each('.climb li', li => ScrollTrigger.create({ trigger: li, start: 'top 72%', onToggle: s => li.classList.toggle('on', s.isActive || s.progress > 0) })))
+  fit.add('(max-width: 900px)', () => {
+    ScrollTrigger.create({ trigger: '.climb', start: 'top 78%', end: 'top 24%', onUpdate: s => walk(s.progress), onRefresh: s => walk(s.progress) })
+    each('.climb li', li => ScrollTrigger.create({ trigger: li, start: 'top 72%', onToggle: s => li.classList.toggle('on', s.isActive || s.progress > 0) }))
+  })
 
   // through the stem of the K into daylight; the word is 1257 of the drawing's 1600 units wide, so upright screens start smaller
   const word = $<SVGPathElement>('.gate path'), ax = 1209.3, ay = 451.9

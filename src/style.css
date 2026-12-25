@@ -74,15 +74,17 @@ main section, .projects { position: relative; }
 .topo { --a: 62% 30%; --b: 62% 30%; --c: 62% 30%; --r: 1; mask: radial-gradient(circle calc(var(--r) * 9.5vw) at var(--a), #000 55%, transparent), radial-gradient(circle calc(var(--r) * 7vw) at var(--b), #000 50%, transparent), radial-gradient(circle calc(var(--r) * 4.6vw) at var(--c), #000 40%, transparent); background: radial-gradient(60% 60% at 45% 45%, rgb(8 23 28 / .55), transparent); }
 .bio { display: grid; gap: 20px; }
 
-/* experience as an elevation profile */
+/* experience as a climb along a ridge */
 .trail { height: 280svh; }
 .trail .stage { display: grid; grid-template-rows: auto 1fr; gap: 2svh; padding: 15svh var(--side) 5svh; }
 .trail h2 { font-size: clamp(52px, 6.4vw, 112px); }
-.climb { position: relative; --chart: min(36svh, 340px); }
+.climb { position: relative; --chart: min(50svh, 30vw, 100svh - 330px); margin-top: -12svh; }
+.massif { position: absolute; left: -6%; top: calc(var(--chart) * -.1); width: 112%; max-width: none; height: calc(var(--chart) * 1.6); }
+.massif.dawn { mask: linear-gradient(90deg, #000 calc(var(--dawn, 0%) - 9%), transparent calc(var(--dawn, 0%) + 9%)); }
 .climb svg { position: absolute; inset: 0 0 auto; width: 100%; height: var(--chart); overflow: visible; }
-.slope { fill: rgb(18 50 58 / .78); }
-.ahead, .walked { fill: none; stroke: var(--mist); stroke-width: 3; vector-effect: non-scaling-stroke; stroke-linejoin: round; } .ahead { opacity: .28; }
-.spark { position: absolute; left: 0; top: 0; width: 14px; height: 14px; margin: -7px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 5px rgb(255 255 255 / .18), 0 0 34px 10px rgb(255 214 170 / .65); }
+.ahead, .walked { fill: none; stroke: var(--mist); stroke-width: 3; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; } .ahead { stroke-dasharray: 0 10; opacity: .6; }
+.climber { position: absolute; left: 0; top: 0; height: max(calc(var(--chart) * .22), 58px); aspect-ratio: 181 / 259; overflow: hidden; translate: -39.3% -98%; transform-origin: 39.3% 98%; filter: drop-shadow(0 0 12px rgb(255 214 170 / .4)); }
+.climber img { width: 1700%; max-width: none; height: 100%; }
 .climb ol { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); height: 100%; }
 .climb li { position: relative; padding: calc(var(--chart) + 26px) 18px 0 6%; opacity: .5; transition: opacity .5s; }
 .climb li::before { content: ''; position: absolute; left: 6%; top: calc(var(--chart) * (1 - var(--h))); height: calc(var(--chart) * var(--h) + 14px); border-left: 1.5px dashed currentColor; opacity: .5; }
@@ -181,8 +183,8 @@ footer p:first-child { max-width: 62ch; color: #a9c1c5; } footer p:last-child { 
 @media (max-width: 900px) {
   .nav { top: 38px; } .nav a { padding: 9px 14px; font-size: 16px; }
   .trail { height: auto; } .trail .stage { position: static; height: auto; overflow: visible; padding-block: 12svh; gap: 40px; }
-  .climb svg, .spark { display: none; }
-  .climb ol { grid-template-columns: 1fr; gap: 34px; border-left: 2px dashed rgb(229 237 235 / .4); margin-left: 13px; }
+  .climb { --chart: 40vw; margin-top: 0; padding-top: calc(var(--chart) + 44px); }
+  .climb ol { grid-template-columns: 1fr; gap: 34px; border-left: 2px dashed rgb(229 237 235 / .4); margin-left: 13px; height: auto; position: relative; }
   .climb li { padding: 0 0 0 34px; } .climb li::before { display: none; } .climb li::after { left: -1px; top: 13px; }
   .project { grid-template-columns: 1fr; padding-block: 7svh; } .text { position: static; padding: 0; } .text h3 { font-size: 21vw; } .shots { order: -1; gap: 18px; } .shots img:nth-child(2) { width: 88%; }
   .more { padding-top: 12svh; } .folders { gap: 10px; margin-top: 10svh; } .folder { aspect-ratio: .78; } .folder .papers { inset: 14% 7% 40%; } .count { font-size: 1.7em; }
@@ -193,7 +195,7 @@ footer p:first-child { max-width: 62ch; color: #a9c1c5; } footer p:last-child { 
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .intro, .spark { display: none; }
+  .intro { display: none; }
   .hero, .trail, .off, .finale { height: auto; min-height: 100svh; } .gate { height: 0; overflow: hidden; }
 }
 @media (prefers-reduced-transparency: reduce) { .nav, .flap { backdrop-filter: none; } .nav { background: var(--ink); } .day .nav { background: #fff; } }

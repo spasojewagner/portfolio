@@ -14,6 +14,12 @@ for (const [name, options] of Object.entries(visitors)) {
   const page = await browser.newPage(options), broken = []
   page.on('pageerror', e => broken.push(e.message)); page.on('response', r => { if (r.status() >= 400) broken.push(`${r.status()} ${r.url()}`) })
   await page.goto(url + '?software'); await page.waitForSelector('html.gl', { timeout: 60_000 })
+  // the climb ends with him on the summit and, where the stops hang on the ridge, every one of them lit
+  await page.evaluate(() => { const r = document.querySelector('.trail').getBoundingClientRect(); scrollTo({ top: r.bottom + scrollY - innerHeight * .5, behavior: 'instant' }) })
+  await page.waitForFunction(() => {
+    const him = document.querySelector('.climber').getBoundingClientRect(), path = document.querySelector('.walked').getBoundingClientRect()
+    return Math.abs(him.left + him.width * .393 - path.right) < 4 && Math.abs(him.bottom - path.top) < 6 && (innerWidth <= 900 || !document.querySelector('.climb li:not(.on)'))
+  }, null, { timeout: 15_000 })
   // every menu link ends where its content can be read
   for (const [link, content] of [['Work', '#sef-kopilot h3'], ['Contact', '.mail a'], ['About', '.about h2'], ['Home', '.hero .actions']]) {
     await page.locator('.nav a', { hasText: link }).click()

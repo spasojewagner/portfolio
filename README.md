@@ -35,7 +35,9 @@ The gorge is modelled, not surveyed. Kablar and Ovčar stand at their real dista
 | `scene/terrain.c` | Height map and baked light: a sine-generated meander and hydraulic erosion |
 | `scene/pack.py` | `terrain.bin`, `light.avif` and `light-1k.avif` |
 | `scene/trees.py`, `scene/pine.py` | Tree sprites and the boughs that frame the first shot |
-| `scene/figure.py` | The hiker and his rock, rendered in Blender |
+| `scene/figure.py` | The hiker and his rock, and the steps he takes up the mountain, rendered in Blender |
+| `scene/mountain.c`, `scene/mountain.py` | The mountain in the experience section, at night and at dawn |
+| `scene/climb.py` | Packs the mountain and the steps, and prints the ridge he walks on |
 
 ## Credits
 
