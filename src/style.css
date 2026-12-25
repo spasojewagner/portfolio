@@ -80,10 +80,10 @@ main section, .projects { position: relative; }
 .trail h2 { font-size: clamp(52px, 6.4vw, 112px); }
 .climb { position: relative; --chart: min(50svh, 30vw, 100svh - 330px); margin-top: -12svh; }
 .massif { position: absolute; left: -6%; top: calc(var(--chart) * -.1); width: 112%; max-width: none; height: calc(var(--chart) * 1.6); }
-.massif.dawn { mask: linear-gradient(90deg, #000 calc(var(--dawn, 0%) - 9%), transparent calc(var(--dawn, 0%) + 9%)); }
+.massif.dawn { mask: linear-gradient(90deg, #000 calc(var(--dawn, 0%) - 9%), transparent calc(var(--dawn, 0%) + 9%)); will-change: transform; }
 .climb svg { position: absolute; inset: 0 0 auto; width: 100%; height: var(--chart); overflow: visible; }
 .ahead, .walked { fill: none; stroke: var(--mist); stroke-width: 3; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; } .ahead { stroke-dasharray: 0 10; opacity: .6; }
-.climber { position: absolute; left: 0; top: 0; height: max(calc(var(--chart) * .22), 58px); aspect-ratio: 181 / 259; overflow: hidden; translate: -39.3% -98%; transform-origin: 39.3% 98%; filter: drop-shadow(0 0 12px rgb(255 214 170 / .4)); }
+.climber { position: absolute; left: 0; top: 0; height: max(calc(var(--chart) * .22), 58px); aspect-ratio: 181 / 259; overflow: hidden; translate: -39.3% -98%; transform-origin: 39.3% 98%; filter: drop-shadow(0 0 12px rgb(255 214 170 / .4)); will-change: transform; }
 .climber img { width: 1700%; max-width: none; height: 100%; }
 .climb ol { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); height: 100%; }
 .climb li { position: relative; padding: calc(var(--chart) + 26px) 18px 0 6%; opacity: .5; transition: opacity .5s; }
